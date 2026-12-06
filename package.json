@@ -1,0 +1,11 @@
+{
+  "name": "precision3d-concept-preview",
+  "private": true,
+  "description": "Concept preview page for Precision3D, with a headless browser audit.",
+  "scripts": {
+    "audit": "node audit/audit.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
