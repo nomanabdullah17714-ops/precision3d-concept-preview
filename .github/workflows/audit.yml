@@ -1,0 +1,48 @@
+name: Concept page audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Playwright
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Run audit (mobile and 1366px)
+        env:
+          # Set these as repository variables (Settings > Secrets and variables > Actions > Variables)
+          # to pin where the brief email draft goes and how its subject starts.
+          EXPECTED_MAILTO: ${{ vars.PREVIEW_MAILTO }}
+          EXPECTED_SUBJECT_PREFIX: ${{ vars.PREVIEW_SUBJECT_PREFIX }}
+        run: node audit/audit.js --out audit-output
+
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-output
+          path: audit-output/
+          if-no-files-found: warn
+          retention-days: 14
