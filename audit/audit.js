@@ -11,6 +11,7 @@
  *
  * Optional environment:
  *   EXPECTED_MAILTO          comma-separated recipients the brief email draft must target exactly
+ *                            (default: the two Precision3D contact addresses)
  *   EXPECTED_SUBJECT_PREFIX  text the brief email subject must start with, e.g. "[Concept preview]"
  *   AUDIT_CHROMIUM           path to a Chromium binary (defaults to Playwright's own)
  *   AUDIT_PAGE               page to audit, relative to the repo root (default index.html)
@@ -27,7 +28,9 @@ const PAGE = process.env.AUDIT_PAGE || 'index.html';
 const outArg = process.argv.indexOf('--out');
 const OUT = path.resolve(outArg > -1 ? process.argv[outArg + 1] : path.join(ROOT, 'audit-output'));
 const SHOTS = path.join(OUT, 'screenshots');
-const EXPECTED_MAILTO = (process.env.EXPECTED_MAILTO || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+// The concept's drafts go to Precision3D's own public contact addresses (decided 2026-12-06).
+const DEFAULT_MAILTO = 'max.martikainen@precision3d.fi,oskari.niemi@precision3d.fi';
+const EXPECTED_MAILTO = (process.env.EXPECTED_MAILTO || DEFAULT_MAILTO).split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
 const EXPECTED_SUBJECT_PREFIX = process.env.EXPECTED_SUBJECT_PREFIX || '';
 
 const SECTIONS = ['hero', 'make', 'idea-to-part', 'process', 'services', 'applications', 'materials', 'why', 'quote', 'visit', 'faq'];
@@ -431,9 +434,9 @@ async function auditViewport(browser, origin, vp, net) {
   });
   await check('Email draft goes to the preview address', async () => {
     assert(mail, 'no mailto');
-    if (!EXPECTED_MAILTO.length) return 'EXPECTED_MAILTO not set; recipients not pinned';
     const want = [...EXPECTED_MAILTO].sort().join(','), got = [...mail.to].sort().join(',');
-    assert(want === got, `recipients do not match EXPECTED_MAILTO (${mail.to.length} found)`);
+    assert(want === got, `recipients ${got} do not match ${want}`);
+    return got;
   });
   await check('Email subject carries the brief reference', async () => {
     assert(mail && mail.subject.includes(brief.ref), `subject "${mail && mail.subject}"`);

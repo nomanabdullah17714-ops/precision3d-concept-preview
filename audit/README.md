@@ -21,11 +21,11 @@ npm run audit
 
 ## Pinning the email draft
 
-Set these repository variables (Settings > Secrets and variables > Actions > Variables) and the workflow will check them on every run:
+The email draft must go to the two Precision3D contact addresses. Set these repository variables (Settings > Secrets and variables > Actions > Variables) and the workflow will check them on every run:
 
 | Variable | Checks |
 |---|---|
-| `PREVIEW_MAILTO` | the brief's `mailto:` goes to exactly these addresses (comma-separated) |
+| `PREVIEW_MAILTO` | overrides who the brief's `mailto:` must go to (comma-separated). Default: the two Precision3D contact addresses |
 | `PREVIEW_SUBJECT_PREFIX` | the email subject starts with this text, e.g. `[Concept preview]` |
 
 Locally, pass them as `EXPECTED_MAILTO` and `EXPECTED_SUBJECT_PREFIX`.
